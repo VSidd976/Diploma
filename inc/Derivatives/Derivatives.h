@@ -1,7 +1,7 @@
 #pragma once
 #include <array>
-#include <cmath>
 #include <type_traits>
+#include "Functions.h"
 
 template <double V>
 struct Const
@@ -74,7 +74,7 @@ template<int ID>
 struct Sin
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return std::sin(x[ID]); }
+    static constexpr double eval(const std::array<double, N>& x) { return cx_math::sin(x[ID]); }
 
     template<int Wrt>
     using Derivative = std::conditional_t<Wrt == ID, Cos<ID>, Const<0.0>>;
@@ -84,7 +84,7 @@ template<int ID>
 struct Cos
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return std::cos(x[ID]); }
+    static constexpr double eval(const std::array<double, N>& x) { return cx_math::cos(x[ID]); }
 
     template<int Wrt>
     using Derivative = std::conditional_t<Wrt == ID, Product<Const<-1.0>, Sin<ID>>, Const<0.0>>;
@@ -94,7 +94,7 @@ template<int ID>
 struct Exp
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return std::exp(x[ID]); }
+    static constexpr double eval(const std::array<double, N>& x) { return cx_math::exp(x[ID]); }
 
     template<int Wrt>
     using Derivative = std::conditional_t<Wrt == ID, Exp<Wrt>, Const<0.0>>;
@@ -104,7 +104,7 @@ template<int ID>
 struct Ln
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return std::log(x[ID]); }
+    static constexpr double eval(const std::array<double, N>& x) { return cx_math::log(x[ID]); }
 
     template<int Wrt>
     using Derivative = std::conditional_t<Wrt == ID, Frac<Const<1.0>, Var<Wrt>>, Const<0.0>>;
