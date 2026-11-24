@@ -5,7 +5,7 @@ project("Dimploma" LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_BUILD_TYPE Release)
 
-option(ENABLE_TESTING "Enable Unit tests build" ON)
+option(ENABLE_TESTING "Enable Unit tests build" OFF)
 
 include("cmake/CPM.cmake")
 
@@ -19,4 +19,3 @@ if(ENABLE_TESTING)
 endif()
 
 add_subdirectory(inc)
-add_subdirectory(app)
