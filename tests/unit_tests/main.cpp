@@ -1,4 +1,5 @@
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 #include "Derivatives.h"
 
 using namespace std;
@@ -7,6 +8,36 @@ using X = Var<0>;
 using Y = Var<1>;
 
 constexpr array<double, 2> x0 = { 3.0, 6.0 };
+
+const double epsilon = 1e-12;
+
+TEST_CASE("Compile time sine", "[evaluation functions]")
+{
+    double stdSin = sin(3.0);
+    double ct_mathSin = ct_math::sin(3.0);
+    REQUIRE(abs(ct_mathSin - stdSin) <= epsilon);
+}
+
+TEST_CASE("Compile time cosine", "[evaluation functions]")
+{
+    double stdCos = cos(6.0);
+    double ct_mathCos = ct_math::cos(6.0);
+    REQUIRE(abs(ct_mathCos - stdCos) <= epsilon);
+}
+
+TEST_CASE("Compile time exponent", "[evaluation functions]")
+{
+    double stdExp = exp(4.0);
+    double ct_mathExp = ct_math::exp(4.0);
+    REQUIRE(abs(ct_mathExp - stdExp) <= epsilon);
+}
+
+TEST_CASE("Compile time ln", "[evaluation functions]")
+{
+    double stdLog = log(8.0);
+    double ct_mathLog = ct_math::log(8.0);
+    REQUIRE(abs(ct_mathLog - stdLog) <= epsilon);
+}
 
 TEST_CASE("Derivative of a variable", "[derivatives]")
 {
@@ -72,7 +103,7 @@ TEST_CASE("Derivative of a sin", "[derivatives]")
     using DF_dx = F::Derivative<0>;
     using DF_dy = F::Derivative<1>;
 
-    STATIC_REQUIRE(DF_dx::eval(x0) == cx_math::cos(3.0));
+    STATIC_REQUIRE(DF_dx::eval(x0) == ct_math::cos(3.0));
     STATIC_REQUIRE(DF_dy::eval(x0) == 0.0);
 }
 
@@ -83,7 +114,7 @@ TEST_CASE("Derivative of a cos", "[derivatives]")
     using DF_dx = F::Derivative<0>;
     using DF_dy = F::Derivative<1>;
 
-    STATIC_REQUIRE(DF_dx::eval(x0) == -cx_math::sin(3.0));
+    STATIC_REQUIRE(DF_dx::eval(x0) == -ct_math::sin(3.0));
     STATIC_REQUIRE(DF_dy::eval(x0) == 0.0);
 }
 
@@ -94,7 +125,7 @@ TEST_CASE("Derivative of an exp", "[derivatives]")
     using DF_dx = F::Derivative<0>;
     using DF_dy = F::Derivative<1>;
 
-    STATIC_REQUIRE(DF_dx::eval(x0) == cx_math::exp(3.0));
+    STATIC_REQUIRE(DF_dx::eval(x0) == ct_math::exp(3.0));
     STATIC_REQUIRE(DF_dy::eval(x0) == 0.0);
 }
 

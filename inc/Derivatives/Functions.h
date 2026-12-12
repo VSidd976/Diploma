@@ -1,7 +1,7 @@
 #pragma once
 #include <concepts>
 
-namespace cx_math
+namespace ct_math
 {
     template <std::floating_point T>
     constexpr T abs(T x) noexcept {
