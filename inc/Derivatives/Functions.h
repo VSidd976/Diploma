@@ -1,5 +1,7 @@
 #pragma once
 #include <concepts>
+#include <limits>
+#include <numbers>
 
 namespace ct_math
 {
