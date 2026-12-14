@@ -22,7 +22,7 @@ brew install cmake
 #### Linux (Ubuntu/Debian) instalation
 
 ```bash
-sudo apt build-essential cmake
+sudo apt install build-essential cmake
 ```
 
 #### Windows instalation
