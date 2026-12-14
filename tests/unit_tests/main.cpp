@@ -9,33 +9,38 @@ using Y = Var<1>;
 
 constexpr array<double, 2> x0 = { 3.0, 6.0 };
 
-const double epsilon = 1e-12;
+constexpr double epsilon = 1e-12;
+
+constexpr array<double, 11> points = {
+    -1e20, -1e10, -numbers::pi, -1.0, -0.25, 0.0,
+    0.25, 1.0, numbers::pi, 1e10, 1e20
+};
 
 TEST_CASE("Compile time sine", "[evaluation functions]")
 {
-    double stdSin = sin(3.0);
-    double ct_mathSin = ct_math::sin(3.0);
+    const double stdSin = sin(3.0);
+    constexpr double ct_mathSin = ct_math::sin(3.0);
     REQUIRE(abs(ct_mathSin - stdSin) <= epsilon);
 }
 
 TEST_CASE("Compile time cosine", "[evaluation functions]")
 {
-    double stdCos = cos(6.0);
-    double ct_mathCos = ct_math::cos(6.0);
+    const double stdCos = cos(6.0);
+    constexpr double ct_mathCos = ct_math::cos(6.0);
     REQUIRE(abs(ct_mathCos - stdCos) <= epsilon);
 }
 
 TEST_CASE("Compile time exponent", "[evaluation functions]")
 {
-    double stdExp = exp(4.0);
-    double ct_mathExp = ct_math::exp(4.0);
+    const double stdExp = exp(4.0);
+    constexpr double ct_mathExp = ct_math::exp(4.0);
     REQUIRE(abs(ct_mathExp - stdExp) <= epsilon);
 }
 
 TEST_CASE("Compile time ln", "[evaluation functions]")
 {
-    double stdLog = log(8.0);
-    double ct_mathLog = ct_math::log(8.0);
+    const double stdLog = log(8.0);
+    constexpr double ct_mathLog = ct_math::log(8.0);
     REQUIRE(abs(ct_mathLog - stdLog) <= epsilon);
 }
 
