@@ -48,7 +48,7 @@ TEST_CASE("Derivative of a variable", "[derivatives]")
     STATIC_REQUIRE(DY_dx::eval(x0) == 0.0);
 }
 
-TEST_CASE("Derivative of a sum", "[derivatives]")
+TEST_CASE("Derivative of a summary", "[derivatives]")
 {
     using X_2 = Product<X, X>;
 
@@ -96,9 +96,9 @@ TEST_CASE("Derivative of a fraction", "[derivatives]")
     STATIC_REQUIRE(DF_dy::eval(x0) == 0.0);
 }
 
-TEST_CASE("Derivative of a sin", "[derivatives]")
+TEST_CASE("Derivative of a sine", "[derivatives]")
 {
-    using F = Sin<0>;
+    using F = Sin<X>;
 
     using DF_dx = F::Derivative<0>;
     using DF_dy = F::Derivative<1>;
@@ -107,9 +107,9 @@ TEST_CASE("Derivative of a sin", "[derivatives]")
     STATIC_REQUIRE(DF_dy::eval(x0) == 0.0);
 }
 
-TEST_CASE("Derivative of a cos", "[derivatives]")
+TEST_CASE("Derivative of a cosine", "[derivatives]")
 {
-    using F = Cos<0>;
+    using F = Cos<X>;
 
     using DF_dx = F::Derivative<0>;
     using DF_dy = F::Derivative<1>;
@@ -118,9 +118,9 @@ TEST_CASE("Derivative of a cos", "[derivatives]")
     STATIC_REQUIRE(DF_dy::eval(x0) == 0.0);
 }
 
-TEST_CASE("Derivative of an exp", "[derivatives]")
+TEST_CASE("Derivative of an exponent", "[derivatives]")
 {
-    using F = Exp<0>;
+    using F = Exp<X>;
 
     using DF_dx = F::Derivative<0>;
     using DF_dy = F::Derivative<1>;
@@ -131,7 +131,7 @@ TEST_CASE("Derivative of an exp", "[derivatives]")
 
 TEST_CASE("Derivative of an ln", "[derivatives]")
 {
-    using F = Ln<0>;
+    using F = Ln<X>;
 
     using DF_dx = F::Derivative<0>;
     using DF_dy = F::Derivative<1>;

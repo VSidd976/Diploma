@@ -1,6 +1,5 @@
 #pragma once
 #include <array>
-#include <type_traits>
 #include "Functions.h"
 
 template <double V>
@@ -67,45 +66,45 @@ struct Frac
     Product<L, typename R::template Derivative<Wrt>>>, Product<R, R>>;
 };
 
-template<int ID>
+template<typename Expr>
 struct Cos;
 
-template<int ID>
+template<typename Expr>
 struct Sin
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return ct_math::sin(x[ID]); }
+    static constexpr double eval(const std::array<double, N>& x) { return ct_math::sin(Expr::eval(x)); }
 
     template<int Wrt>
-    using Derivative = std::conditional_t<Wrt == ID, Cos<ID>, Const<0.0>>;
+    using Derivative = Product<Cos<Expr>, typename Expr::template Derivative<Wrt>>;
 };
 
-template<int ID>
+template<typename Expr>
 struct Cos
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return ct_math::cos(x[ID]); }
+    static constexpr double eval(const std::array<double, N>& x) { return ct_math::cos(Expr::eval(x)); }
 
     template<int Wrt>
-    using Derivative = std::conditional_t<Wrt == ID, Product<Const<-1.0>, Sin<ID>>, Const<0.0>>;
+    using Derivative = Product<Product<Const<-1.0>, Sin<Expr>>, typename Expr::template Derivative<Wrt>>;
 };
 
-template<int ID>
+template<typename Expr>
 struct Exp
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return ct_math::exp(x[ID]); }
+    static constexpr double eval(const std::array<double, N>& x) { return ct_math::exp(Expr::eval(x)); }
 
     template<int Wrt>
-    using Derivative = std::conditional_t<Wrt == ID, Exp<Wrt>, Const<0.0>>;
+    using Derivative = Product<Exp<Expr>, typename Expr::template Derivative<Wrt>>;
 };
 
-template<int ID>
+template<typename Expr>
 struct Ln
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return ct_math::log(x[ID]); }
+    static constexpr double eval(const std::array<double, N>& x) { return ct_math::log(Expr::eval(x)); }
 
     template<int Wrt>
-    using Derivative = std::conditional_t<Wrt == ID, Frac<Const<1.0>, Var<Wrt>>, Const<0.0>>;
+    using Derivative = Product<Frac<Const<1.0>, Var<Wrt>>, typename Expr::template Derivative<Wrt>>;
 };
