@@ -7,7 +7,7 @@ constexpr double NaN = std::numeric_limits<double>::quiet_NaN();
 struct InvalidExpr
 {
     template<std::size_t N>
-    constexpr double eval(const std::array<double, N>&) { return NaN; }
+    static constexpr double eval(const std::array<double, N>&) { return NaN; }
 
     template<int Wrt>
     using Derivative = InvalidExpr;
@@ -15,6 +15,9 @@ struct InvalidExpr
 
 template<typename T>
 concept IsInvalid = std::derived_from<T, InvalidExpr>;
+
+template<typename T>
+concept IsValid = !IsInvalid<T>;
 
 template<double V>
 concept NonPositive = (V <= 0) || (V != V);
@@ -129,7 +132,7 @@ struct Ln
     using Derivative = Product<Frac<One, Expr>, typename Expr::template Derivative<Wrt>>;
 };
 
-template<typename R>
+template<IsValid R>
 struct Sum<Zero, R>
 {
     template <std::size_t N>
@@ -139,7 +142,7 @@ struct Sum<Zero, R>
     using Derivative = typename R::template Derivative<Wrt>;
 };
 
-template<typename L>
+template<IsValid L>
 struct Sum<L, Zero>
 {
     template <std::size_t N>
@@ -159,7 +162,7 @@ struct Sum<Zero, Zero>
     using Derivative = Zero;
 };
 
-template<typename R>
+template<IsValid R>
 struct Sub<Zero, R>
 {
     template<std::size_t N>
@@ -169,7 +172,7 @@ struct Sub<Zero, R>
     using Derivative = Product<Const<-1.0>, typename R::template Derivative<Wrt>>;
 };
 
-template<typename L>
+template<IsValid L>
 struct Sub<L, Zero>
 {
     template<std::size_t N>
@@ -189,7 +192,7 @@ struct Sub<Zero, Zero>
     using Derivative = Zero;
 };
 
-template<typename R>
+template<IsValid R>
 struct Product<Zero, R>
 {
     template <std::size_t N>
@@ -199,7 +202,7 @@ struct Product<Zero, R>
     using Derivative = Zero;
 };
 
-template<typename L>
+template<IsValid L>
 struct Product<L, Zero>
 {
     template <std::size_t N>
@@ -219,7 +222,7 @@ struct Product<Zero, Zero>
     using Derivative = Zero;
 };
 
-template<typename R>
+template<IsValid R>
 struct Frac<Zero, R>
 {
     template <std::size_t N>
@@ -235,7 +238,7 @@ struct Frac<L, Zero>: InvalidExpr {};
 template<>
 struct Frac<Zero, Zero>: InvalidExpr {};
 
-template<typename R>
+template<IsValid R>
 struct Sum<One, R>
 {
     template<std::size_t N>
@@ -245,27 +248,20 @@ struct Sum<One, R>
     using Derivative = typename R::template Derivative<Wrt>;
 };
 
-template<typename L>
+template<IsValid L>
 struct Sum<L, One>
 {
     template<std::size_t N>
     static constexpr double eval(const std::array<double, N>& x) { return L::eval(x) + 1.0; }
 
     template<int Wrt>
-    using Derivative = typename L:template Derivative<Wrt>;
+    using Derivative = typename L::template Derivative<Wrt>;
 };
 
 template<>
-struct Sum<One, One>
-{
-    template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return 2.0; }
+struct Sum<One, One>: Const<2.0> {};
 
-    template<int Wrt>
-    using Derivative = Zero;
-};
-
-template<typename R>
+template<IsValid R>
 struct Sub<One, R>
 {
     template<std::size_t N>
@@ -275,7 +271,7 @@ struct Sub<One, R>
     using Derivative = Product<Const<-1.0>, typename R::template Derivative<Wrt>>;
 };
 
-template<typename L>
+template<IsValid L>
 struct Sub<L, One>
 {
     template<std::size_t N>
@@ -286,16 +282,9 @@ struct Sub<L, One>
 };
 
 template<>
-struct Sub<One, One>
-{
-    template<std::size_t N>
-    static constexpr double eval(const std::array<double, N>& x) { return 0.0; }
+struct Sub<One, One>: Zero {};
 
-    template<int Wrt>
-    using Derivative = Zero;
-};
-
-template<typename R>
+template<IsValid R>
 struct Product<One, R>
 {
     template<std::size_t N>
@@ -305,11 +294,11 @@ struct Product<One, R>
     using Derivative = typename R::template Derivative<Wrt>;
 };
 
-template<typename L>
+template<IsValid L>
 struct Product<L, One>
 {
     template<std::size_t N>
-    static constexpr double eval(const std::array<Double, N>& x) { return L::eval(x); }
+    static constexpr double eval(const std::array<double, N>& x) { return L::eval(x); }
 
     template<int Wrt>
     using Derivative = typename L::template Derivative<Wrt>;
@@ -318,7 +307,7 @@ struct Product<L, One>
 template<>
 struct Product<One, One>: One {};
 
-template<typename R>
+template<IsValid R>
 struct Frac<One, R>
 {
     template<std::size_t N>
@@ -328,7 +317,7 @@ struct Frac<One, R>
     using Derivative = Frac<Product<Const<-1.0>, typename R::template Derivative<Wrt>>, Product<R, R>>;
 };
 
-template<typename L>
+template<IsValid L>
 struct Frac<L, One>
 {
     template<std::size_t N>
@@ -340,6 +329,9 @@ struct Frac<L, One>
 
 template<>
 struct Frac<One, One>: One {};
+
+template<>
+struct Frac<One, Zero>: InvalidExpr {};
 
 template<double V>
 requires NonPositive<V>
