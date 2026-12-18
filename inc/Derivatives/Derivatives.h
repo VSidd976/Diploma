@@ -331,6 +331,27 @@ template<>
 struct Frac<One, One>: One {};
 
 template<>
+struct Sum<One, Zero>: One {};
+
+template<>
+struct Sum<Zero, One>: One {};
+
+template<>
+struct Sub<One, Zero>: One {};
+
+template<>
+struct Sub<Zero, One>: Const<-1.0> {};
+
+template<>
+struct Product<One, Zero>: Zero {};
+
+template<>
+struct Product<Zero, One>: Zero {};
+
+template<>
+struct Frac<Zero, One>: Zero {};
+
+template<>
 struct Frac<One, Zero>: InvalidExpr {};
 
 template<double V>
