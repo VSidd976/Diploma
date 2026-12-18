@@ -235,6 +235,112 @@ struct Frac<L, Zero>: InvalidExpr {};
 template<>
 struct Frac<Zero, Zero>: InvalidExpr {};
 
+template<typename R>
+struct Sum<One, R>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return 1.0 + R::eval(x); }
+
+    template<int Wrt>
+    using Derivative = typename R::template Derivative<Wrt>;
+};
+
+template<typename L>
+struct Sum<L, One>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return L::eval(x) + 1.0; }
+
+    template<int Wrt>
+    using Derivative = typename L:template Derivative<Wrt>;
+};
+
+template<>
+struct Sum<One, One>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return 2.0; }
+
+    template<int Wrt>
+    using Derivative = Zero;
+};
+
+template<typename R>
+struct Sub<One, R>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return 1.0 - R::eval(x); }
+
+    template<int Wrt>
+    using Derivative = Product<Const<-1.0>, typename R::template Derivative<Wrt>>;
+};
+
+template<typename L>
+struct Sub<L, One>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return L::eval(x) - 1.0; }
+
+    template<int Wrt>
+    using Derivative = typename L::template Derivative<Wrt>;
+};
+
+template<>
+struct Sub<One, One>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return 0.0; }
+
+    template<int Wrt>
+    using Derivative = Zero;
+};
+
+template<typename R>
+struct Product<One, R>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return R::eval(x); }
+
+    template<int Wrt>
+    using Derivative = typename R::template Derivative<Wrt>;
+};
+
+template<typename L>
+struct Product<L, One>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<Double, N>& x) { return L::eval(x); }
+
+    template<int Wrt>
+    using Derivative = typename L::template Derivative<Wrt>;
+};
+
+template<>
+struct Product<One, One>: One {};
+
+template<typename R>
+struct Frac<One, R>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return 1.0 / R::eval(x); }
+
+    template<int Wrt>
+    using Derivative = Frac<Product<Const<-1.0>, typename R::template Derivative<Wrt>>, Product<R, R>>;
+};
+
+template<typename L>
+struct Frac<L, One>
+{
+    template<std::size_t N>
+    static constexpr double eval(const std::array<double, N>& x) { return L::eval(x); }
+
+    template<int Wrt>
+    using Derivative = typename L::template Derivative<Wrt>;
+};
+
+template<>
+struct Frac<One, One>: One {};
+
 template<double V>
 requires NonPositive<V>
 struct Ln<Const<V>>: InvalidExpr {};
